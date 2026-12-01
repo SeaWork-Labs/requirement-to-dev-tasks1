@@ -1,0 +1,73 @@
+{
+  "version": "1.0.0",
+  "purpose": "风险分类与触发词库。校验器用它做「反向反查」：需求原文命中某类关键词却在风险清单里找不到对应条目，即判遗漏。",
+  "categories": [
+    {
+      "code": "compatibility",
+      "name": "兼容性",
+      "severity_when_missing": "error",
+      "keywords": ["兼容", "历史", "存量", "旧版本", "老数据", "迁移", "平滑", "向下兼容", "双写", "灰度", "旧接口", "协议"],
+      "typical_risk": "新逻辑无法正确处理历史数据或旧版本客户端，导致存量功能不可用",
+      "mitigation_hints": ["文件头/版本号识别", "双读兼容", "灰度开关", "分批迁移", "旧接口保留期"]
+    },
+    {
+      "code": "performance",
+      "name": "性能",
+      "severity_when_missing": "error",
+      "keywords": ["性能", "耗时", "延迟", "并发", "大文件", "批量", "压测", "QPS", "慢查询", "流式", "吞吐", "内存", "超时"],
+      "typical_risk": "新增加密/转换/批量处理导致接口耗时上升或内存溢出",
+      "mitigation_hints": ["流式处理避免全量加载内存", "异步化", "压测并设定阈值", "缓存热点数据", "分批限流"]
+    },
+    {
+      "code": "security",
+      "name": "安全",
+      "severity_when_missing": "error",
+      "keywords": ["密钥", "加密", "解密", "敏感", "泄露", "越权", "鉴权", "权限", "个人信息", "明文", "KMS", "凭证", "审计"],
+      "typical_risk": "密钥硬编码或泄露、越权访问、敏感数据明文落盘",
+      "mitigation_hints": ["密钥托管在配置中心/KMS，禁止硬编码与入库", "接口层鉴权", "最小权限", "敏感操作审计日志"]
+    },
+    {
+      "code": "data_consistency",
+      "name": "数据一致性",
+      "severity_when_missing": "error",
+      "keywords": ["一致性", "对账", "幂等", "重复", "事务", "并发", "脏数据", "丢失", "回滚", "补偿"],
+      "typical_risk": "并发写入或失败重试导致数据不一致、重复记录",
+      "mitigation_hints": ["幂等键", "事务边界明确", "对账任务", "失败补偿与重试上限"]
+    },
+    {
+      "code": "legacy_conflict",
+      "name": "历史逻辑冲突",
+      "severity_when_missing": "error",
+      "keywords": ["改造", "重构", "替换", "收口", "统一", "原有", "现有逻辑", "绕过", "直接读写", "分散实现"],
+      "typical_risk": "部分业务模块绕过新收口层直接访问底层，导致改造不彻底、行为不一致",
+      "mitigation_hints": ["全量排查调用点清单", "下线旧路径", "灰度期双跑比对", "静态扫描防止新增绕过"]
+    },
+    {
+      "code": "external_dep",
+      "name": "外部依赖",
+      "severity_when_missing": "warn",
+      "keywords": ["第三方", "外部", "KMS", "对象存储", "OSS", "S3", "短信", "支付", "开放平台", "SDK", "沙箱", "配额"],
+      "typical_risk": "外部服务不可用、限流或配额不足导致主流程阻塞",
+      "mitigation_hints": ["超时与重试", "降级方案", "依赖方联系人与SLA", "沙箱环境验证"]
+    },
+    {
+      "code": "ops_release",
+      "name": "运维与发布",
+      "severity_when_missing": "warn",
+      "keywords": ["发布", "灰度", "上线", "回滚", "扩容", "配置中心", "环境变量", "多环境", "部署顺序"],
+      "typical_risk": "配置项遗漏、发布顺序错误、回滚不可行",
+      "mitigation_hints": ["发布顺序清单", "配置逐环境核对", "开关优先于代码回滚", "预发布环境验证"]
+    }
+  ],
+  "levels": {
+    "high": "阻断上线或造成数据安全问题，必须在开发前给出明确方案",
+    "medium": "可能影响体验或部分场景，需要在联调前确认处理方式",
+    "low": "已有成熟兜底，记录并关注即可"
+  },
+  "rules": {
+    "min_risks": 3,
+    "min_high_risk_note": "涉及安全/数据一致性的需求至少应有 1 条 high 级风险",
+    "must_have_mitigation": true,
+    "mitigation_hint": "每条风险必须写缓解措施，只写「注意」不算——否则无法进入排期"
+  }
+}

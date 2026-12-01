@@ -1,0 +1,85 @@
+{
+  "version": "1.0.0",
+  "purpose": "研发任务拆解 IR（中间表示）字段定义。AI 填写 JSON，脚本校验并渲染——改结构改这里，不需要改代码。",
+  "sections": [
+    {"key": "meta", "name": "元信息", "required": true},
+    {"key": "summary", "name": "需求摘要", "required": true},
+    {"key": "impact_scope", "name": "影响范围", "required": true},
+    {"key": "tasks", "name": "任务清单", "required": true},
+    {"key": "risks", "name": "风险点", "required": true},
+    {"key": "open_questions", "name": "待确认问题", "required": true},
+    {"key": "acceptance", "name": "验收建议", "required": true}
+  ],
+  "fields": {
+    "meta": {
+      "requirement_title": "string, 需求标题",
+      "requirement_type": "enum: feature | change | bugfix | refactor | integration",
+      "source_files": "array[string], 需求材料来源（文档名/会议纪要/群聊摘录）",
+      "date": "string, YYYY-MM-DD",
+      "analyst": "string, 拆解人/模型",
+      "not_applicable_dimensions": "object, {frontend: '纯后端需求，无前端改动'}，用于说明为何某维度无任务"
+    },
+    "summary": {
+      "problem": "string, 研发视角：本次需求要解决什么问题（必填，>=20 字）",
+      "goal": "string, 交付后应达成的可验证目标",
+      "non_goal": "array[string], 明确不做的事——防止范围蔓延",
+      "key_changes": "array[string], 关键改动点（<=5 条）"
+    },
+    "impact_scope": {
+      "ends": "array[string]",
+      "services": "array[string]（必填）",
+      "apis": "array[{method,path,change_type}]",
+      "databases": "array[{target,change}]",
+      "configs": "array[string]",
+      "permissions": "array[string]",
+      "scheduled_jobs": "array[string]",
+      "external_deps": "array[string]"
+    },
+    "tasks": {
+      "id": "string, T-01 格式，唯一",
+      "dimension": "enum: frontend | backend | data | integration | test | release",
+      "title": "string, 以动作开头（新增/改造/接入/编写/验证/排查）",
+      "description": "string, 做什么 + 为什么，>=15 字",
+      "deliverable": "string, 交付物（代码模块/脚本/文档/用例），必填",
+      "priority": "enum: P0 | P1 | P2",
+      "estimate_days": "number, 0.5-5，步长 0.5",
+      "depends_on": "array[string], 依赖的任务 ID，不得成环",
+      "parallelizable": "bool, 是否可与同批次任务并行",
+      "owner_role": "enum: 前端 | 后端 | 数据/DBA | 测试 | 运维 | 架构 | 产品",
+      "acceptance_refs": "array[string], 关联的验收场景编号 AC-xx，必须存在"
+    },
+    "risks": {
+      "id": "string, R-01 格式",
+      "category": "enum: compatibility | performance | security | data_consistency | legacy_conflict | external_dep | ops_release",
+      "description": "string, 风险是什么",
+      "impact": "string, 触发后影响什么",
+      "mitigation": "string, 缓解措施（必填，不得写「注意」）",
+      "level": "enum: high | medium | low",
+      "related_tasks": "array[string], 相关任务 ID"
+    },
+    "open_questions": {
+      "id": "string, Q-01 格式",
+      "question": "string, 需要确认什么",
+      "ask_to": "enum: 产品 | 后端 | 前端 | 测试 | 运维 | 架构",
+      "blocking": "bool, 是否阻塞开发启动",
+      "affects": "array[string], 受影响的任务 ID"
+    },
+    "acceptance": {
+      "id": "string, AC-01 格式",
+      "type": "enum: main | boundary | exception | regression",
+      "scenario": "string, 场景名",
+      "steps": "string, 操作步骤",
+      "expected": "string, 预期结果"
+    }
+  },
+  "quality_gates": {
+    "min_tasks": 6,
+    "min_risks": 3,
+    "min_questions": 3,
+    "min_acceptance": 6,
+    "require_p0_task": true,
+    "require_test_and_release": true,
+    "no_dependency_cycle": true,
+    "all_refs_resolvable": true
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "_usage": "AI 填写本模板产出 ir.json，再交给脚本校验与渲染。字段含义见 references/task_schema.json。",
+  "meta": {
+    "requirement_title": "需求标题",
+    "requirement_type": "feature",
+    "source_files": ["需求文档.docx", "评审纪要.md"],
+    "date": "2026-09-29",
+    "analyst": "罗斯蒙德需求拆解任务",
+    "not_applicable_dimensions": {
+      "frontend": "若本需求无前端改动，在此说明原因，否则校验会告警"
+    }
+  },
+  "summary": {
+    "problem": "研发视角概括：本次需求要解决什么问题（>=20 字）",
+    "goal": "交付后应达成的可验证目标",
+    "non_goal": ["明确不做的事，防止范围蔓延"],
+    "key_changes": ["关键改动点 1", "关键改动点 2"]
+  },
+  "impact_scope": {
+    "ends": ["Web 管理后台"],
+    "services": ["xx 服务"],
+    "apis": [{"method": "POST", "path": "/api/xxx", "change_type": "new"}],
+    "databases": [{"target": "表名", "change": "add_column"}],
+    "configs": ["xx.enabled"],
+    "permissions": ["xx 读取权限"],
+    "scheduled_jobs": ["xx 定时任务"],
+    "external_deps": ["xx 第三方服务"]
+  },
+  "tasks": [
+    {
+      "id": "T-01",
+      "dimension": "backend",
+      "title": "新增 XX 能力",
+      "description": "做什么 + 为什么（>=15 字）",
+      "deliverable": "代码模块/脚本/文档",
+      "priority": "P0",
+      "estimate_days": 2.0,
+      "depends_on": [],
+      "parallelizable": true,
+      "owner_role": "后端",
+      "acceptance_refs": ["AC-01"]
+    }
+  ],
+  "risks": [
+    {
+      "id": "R-01",
+      "category": "compatibility",
+      "description": "风险是什么",
+      "impact": "触发后影响什么",
+      "mitigation": "具体缓解措施（不得写「注意」）",
+      "level": "high",
+      "related_tasks": ["T-01"]
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "question": "需要确认什么",
+      "ask_to": "产品",
+      "blocking": true,
+      "affects": ["T-01"]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "type": "main",
+      "scenario": "场景名",
+      "steps": "操作步骤",
+      "expected": "预期结果"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "purpose": "验收场景类型与模板。支撑输出第 7 段「验收建议」覆盖主要场景、边界场景与回归范围。",
+  "types": [
+    {
+      "code": "main",
+      "name": "主要测试场景",
+      "required": true,
+      "min_count": 2,
+      "template": "验证 {功能主流程}：{前置条件} → {操作步骤} → 预期 {结果}",
+      "examples": ["新上传文档落盘为密文且可正常下载为原格式", "预览/解析/OCR 读取加密文档返回正确内容"]
+    },
+    {
+      "code": "boundary",
+      "name": "边界场景",
+      "required": true,
+      "min_count": 2,
+      "template": "验证 {边界条件}：如 {空值/超大/超限/并发} → 预期 {行为}",
+      "examples": ["空文件上传", "超大文件（如 200MB）上传与解密耗时", "开关关闭时的行为", "并发上传同一文档"]
+    },
+    {
+      "code": "exception",
+      "name": "异常场景",
+      "required": true,
+      "min_count": 2,
+      "template": "验证 {异常注入}：{密钥失效/存储不可用/参数非法} → 预期 {错误码与提示}",
+      "examples": ["密钥获取失败时的错误码与提示", "文件头损坏时的处理", "无权限用户下载的拦截"]
+    },
+    {
+      "code": "regression",
+      "name": "回归范围",
+      "required": true,
+      "min_count": 1,
+      "template": "回归 {受影响模块}：{核心用例} → 预期 {与改动前一致}",
+      "examples": ["历史明文文档读取链路全量回归", "解析/预览/审查/导出主链路回归", "未开启加密时行为与改动前完全一致"]
+    }
+  ],
+  "rules": {
+    "min_total": 6,
+    "must_reference_tasks": true,
+    "reference_hint": "任务可通过 acceptance_refs 反向引用 AC 编号，形成任务↔验收的可追溯链"
+  }
+}

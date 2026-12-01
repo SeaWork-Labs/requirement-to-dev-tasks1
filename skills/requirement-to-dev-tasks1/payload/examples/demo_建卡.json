@@ -1,0 +1,371 @@
+{
+  "epic": {
+    "title": "文档加解密能力（上传加密落盘 / 读取自动解密）",
+    "type": "feature",
+    "source_files": [
+      "通用技术方案模板-文档加解密示例.pdf"
+    ],
+    "total_estimate_days": 25.0
+  },
+  "cards": [
+    {
+      "id": "T-01",
+      "title": "设计统一存储访问层接口并定义读写契约",
+      "dimension": "backend",
+      "priority": "P0",
+      "estimate_days": 1.0,
+      "depends_on": [],
+      "parallelizable": true,
+      "owner_role": "架构",
+      "acceptance_refs": [],
+      "deliverable": "接口设计说明 + DocumentStorageService 接口定义代码",
+      "description": "定义 DocumentStorageService 的 save/open 接口签名与返回形态（明文流或临时明文路径），明确业务模块禁止直接拼接存储路径，作为后续所有改造的契约基线。"
+    },
+    {
+      "id": "T-02",
+      "title": "实现写入侧收口与加密开关判断",
+      "dimension": "backend",
+      "priority": "P0",
+      "estimate_days": 1.5,
+      "depends_on": [
+        "T-01"
+      ],
+      "parallelizable": true,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-01",
+        "AC-03",
+        "AC-05"
+      ],
+      "deliverable": "DocumentStorageService 写入侧代码 + 单元测试",
+      "description": "实现写入入口：判断 doc_encrypt.enabled 开关，开启则走加密分支写密文，关闭则按原逻辑写明文；写入失败需保证不产生半加密文件。"
+    },
+    {
+      "id": "T-03",
+      "title": "实现文件加密能力与加密文件头写入",
+      "dimension": "backend",
+      "priority": "P0",
+      "estimate_days": 2.0,
+      "depends_on": [
+        "T-01"
+      ],
+      "parallelizable": true,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-01",
+        "AC-04"
+      ],
+      "deliverable": "Encryptor / FileHeaderCodec 代码 + 单元测试",
+      "description": "实现 Encryptor 与 FileHeaderCodec：AES-256-GCM 流式加密，每文件独立 nonce，写入魔数 XMDC 与 version/algorithm/key_id/auth_tag；采用流式处理避免大文件全量加载内存带来的性能问题。"
+    },
+    {
+      "id": "T-04",
+      "title": "实现文件头识别与解密，兼容历史明文文件",
+      "dimension": "backend",
+      "priority": "P0",
+      "estimate_days": 1.5,
+      "depends_on": [
+        "T-01"
+      ],
+      "parallelizable": true,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-01",
+        "AC-09"
+      ],
+      "deliverable": "解密与文件头识别代码 + 历史文件兼容单元测试",
+      "description": "实现读取侧：先读文件头判断是否为密文，有魔数则解密返回明文流，无魔数按历史明文直接返回；开关关闭时读取侧仍保留解密能力，保证灰度回退安全。"
+    },
+    {
+      "id": "T-05",
+      "title": "接入密钥获取能力并预留 KMS 扩展点",
+      "dimension": "backend",
+      "priority": "P0",
+      "estimate_days": 1.0,
+      "depends_on": [
+        "T-01"
+      ],
+      "parallelizable": true,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-06"
+      ],
+      "deliverable": "KeyProvider 代码 + 密钥获取方式说明",
+      "description": "实现 KeyProvider：优先从配置中心或 KMS 获取密钥，开发环境支持环境变量；代码中只保存 key_id，禁止密钥硬编码、入库或写入日志；密钥获取失败需返回明确错误并告警。"
+    },
+    {
+      "id": "T-06",
+      "title": "改造各业务调用点为统一存储服务",
+      "dimension": "backend",
+      "priority": "P0",
+      "estimate_days": 3.0,
+      "depends_on": [
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05"
+      ],
+      "parallelizable": false,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-02"
+      ],
+      "deliverable": "业务改造代码 + 调用点排查清单",
+      "description": "将上传、下载、解析、OCR、预览、审查、导出模块的直接读写存储路径改为调用 DocumentStorageService，下载接口保留 doc_id 维度的访问权限校验；排查并列出所有绕过调用点，改造后由静态检查防止新增绕过。"
+    },
+    {
+      "id": "T-07",
+      "title": "新增后台任务临时明文目录与清理机制",
+      "dimension": "backend",
+      "priority": "P1",
+      "estimate_days": 1.0,
+      "depends_on": [
+        "T-04"
+      ],
+      "parallelizable": true,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-02"
+      ],
+      "deliverable": "TempFileManager 代码 + 清理任务",
+      "description": "实现 TempFileManager：为依赖本地路径的解析/转换组件生成临时明文文件，任务目录与正式存储目录隔离，任务结束或异常退出均清理，避免明文残留。"
+    },
+    {
+      "id": "T-08",
+      "title": "编写元数据表加密字段变更脚本与回滚脚本",
+      "dimension": "data",
+      "priority": "P0",
+      "estimate_days": 1.0,
+      "depends_on": [
+        "T-01"
+      ],
+      "parallelizable": true,
+      "owner_role": "数据/DBA",
+      "acceptance_refs": [
+        "AC-05"
+      ],
+      "deliverable": "DDL 变更脚本 + 回滚脚本 + 对账校验逻辑",
+      "description": "为文档元数据表增加 encrypted、algorithm、encryption_version、key_id 字段，配套上线脚本与回滚脚本，并补充元数据与存储文件的一致性校验对账逻辑，防止产生无法解密的孤儿文件。"
+    },
+    {
+      "id": "T-09",
+      "title": "迁移存量明文文件为密文（可后置）",
+      "dimension": "data",
+      "priority": "P2",
+      "estimate_days": 3.0,
+      "depends_on": [
+        "T-06"
+      ],
+      "parallelizable": true,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-09"
+      ],
+      "deliverable": "存量迁移任务代码 + 分批执行方案",
+      "description": "实现存量明文文件的分批加密迁移任务，支持断点续跑与限速，迁移前后做抽样比对校验；本项为 P2，可在加密能力灰度稳定后置执行。"
+    },
+    {
+      "id": "T-10",
+      "title": "补充上传与下载的失败态提示与错误文案",
+      "dimension": "frontend",
+      "priority": "P1",
+      "estimate_days": 0.5,
+      "depends_on": [
+        "T-06"
+      ],
+      "parallelizable": true,
+      "owner_role": "前端",
+      "acceptance_refs": [
+        "AC-07",
+        "AC-08"
+      ],
+      "deliverable": "前端错误态组件 + 文案表",
+      "description": "针对解密失败、文件损坏、无权限等场景补充前端错误提示文案，确认前端上传下载交互无需感知加密，保持现有调用方式。"
+    },
+    {
+      "id": "T-11",
+      "title": "对齐上传下载接口字段契约并同步接口文档",
+      "dimension": "integration",
+      "priority": "P1",
+      "estimate_days": 0.5,
+      "depends_on": [
+        "T-06"
+      ],
+      "parallelizable": true,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-01"
+      ],
+      "deliverable": "更新后的接口文档（OpenAPI）",
+      "description": "对齐 POST /api/documents 与下载接口的响应字段（doc_id、encrypted、file_name），同步更新接口文档与字段字典，避免前端按旧文档联调。"
+    },
+    {
+      "id": "T-12",
+      "title": "联调上传加密到解析预览下载全链路",
+      "dimension": "integration",
+      "priority": "P1",
+      "estimate_days": 1.5,
+      "depends_on": [
+        "T-06",
+        "T-08"
+      ],
+      "parallelizable": false,
+      "owner_role": "后端",
+      "acceptance_refs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "deliverable": "联调记录 + 问题清单",
+      "description": "联合文档、解析、OCR、预览、审查、导出各模块完成端到端联调，验证加密文档在各环节均能被正确读取，输出联调记录。"
+    },
+    {
+      "id": "T-13",
+      "title": "编写测试用例并组织用例评审",
+      "dimension": "test",
+      "priority": "P1",
+      "estimate_days": 1.5,
+      "depends_on": [
+        "T-01"
+      ],
+      "parallelizable": true,
+      "owner_role": "测试",
+      "acceptance_refs": [
+        "AC-01",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-10"
+      ],
+      "deliverable": "测试用例集 + 评审记录",
+      "description": "覆盖主流程、边界（空文件、超大文件、开关关闭）、异常（密钥失败、文件头损坏、越权）与回归（历史明文、既有核心链路）四类场景，组织产品/研发/测试三方评审。"
+    },
+    {
+      "id": "T-14",
+      "title": "执行主流程边界异常场景验证与性能压测",
+      "dimension": "test",
+      "priority": "P1",
+      "estimate_days": 2.0,
+      "depends_on": [
+        "T-12"
+      ],
+      "parallelizable": false,
+      "owner_role": "测试",
+      "acceptance_refs": [
+        "AC-01",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08"
+      ],
+      "deliverable": "测试执行报告 + 压测报告",
+      "description": "执行全部用例，重点验证 200MB 大文件的上传与解密耗时、内存占用，输出压测报告与阈值建议。"
+    },
+    {
+      "id": "T-15",
+      "title": "执行历史明文与开关关闭场景回归",
+      "dimension": "test",
+      "priority": "P1",
+      "estimate_days": 1.5,
+      "depends_on": [
+        "T-12"
+      ],
+      "parallelizable": true,
+      "owner_role": "测试",
+      "acceptance_refs": [
+        "AC-03",
+        "AC-09",
+        "AC-10"
+      ],
+      "deliverable": "回归测试报告",
+      "description": "回归改造前已存在的历史明文文档读取链路，以及开关关闭时全链路行为与改造前完全一致，确认解析/预览/审查/导出结果无差异。"
+    },
+    {
+      "id": "T-16",
+      "title": "接入加密解密链路的监控告警",
+      "dimension": "release",
+      "priority": "P1",
+      "estimate_days": 1.0,
+      "depends_on": [
+        "T-02"
+      ],
+      "parallelizable": true,
+      "owner_role": "运维",
+      "acceptance_refs": [
+        "AC-06"
+      ],
+      "deliverable": "监控看板 + 告警规则",
+      "description": "为加密失败率、解密耗时、密钥获取失败、临时明文残留等指标接入监控与告警，日志中不输出密钥与明文内容。"
+    },
+    {
+      "id": "T-17",
+      "title": "制定灰度发布计划与回滚预案",
+      "dimension": "release",
+      "priority": "P0",
+      "estimate_days": 1.0,
+      "depends_on": [
+        "T-06"
+      ],
+      "parallelizable": false,
+      "owner_role": "运维",
+      "acceptance_refs": [
+        "AC-03"
+      ],
+      "deliverable": "发布计划 + 回滚预案 + 配置核对清单",
+      "description": "明确发布顺序：先全量部署读取侧解密能力，再按灰度维度开启写入开关；给出开关回退与代码回滚两条恢复路径，以及配置逐环境核对清单。"
+    },
+    {
+      "id": "T-18",
+      "title": "补充配置项上线清单并逐环境核对",
+      "dimension": "release",
+      "priority": "P1",
+      "estimate_days": 0.5,
+      "depends_on": [
+        "T-17"
+      ],
+      "parallelizable": true,
+      "owner_role": "运维",
+      "acceptance_refs": [
+        "AC-03"
+      ],
+      "deliverable": "多环境配置项核对表",
+      "description": "梳理 doc_encrypt.enabled、算法配置与密钥来源在 dev/test/pre/prod 各环境的取值与下发方式，上线前逐环境核对，避免配置项遗漏导致灰度失效。"
+    }
+  ],
+  "batches": [
+    [
+      "T-01"
+    ],
+    [
+      "T-02",
+      "T-03",
+      "T-04",
+      "T-05",
+      "T-08",
+      "T-13"
+    ],
+    [
+      "T-06",
+      "T-07",
+      "T-16"
+    ],
+    [
+      "T-09",
+      "T-10",
+      "T-11",
+      "T-12",
+      "T-17"
+    ],
+    [
+      "T-14",
+      "T-15",
+      "T-18"
+    ]
+  ],
+  "has_cycle": false
+}

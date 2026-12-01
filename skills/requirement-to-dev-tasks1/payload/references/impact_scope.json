@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "purpose": "影响范围枚举维度。用于校验「影响范围」一节是否覆盖全，避免只写服务名、漏掉配置/权限/定时任务/外部依赖。",
+  "dimensions": [
+    {
+      "code": "ends",
+      "name": "端",
+      "required": false,
+      "examples": ["Web 管理后台", "App", "小程序", "H5", "开放平台", "开放 API"],
+      "hints": ["Web", "App", "小程序", "H5", "后台", "客户端", "前端"]
+    },
+    {
+      "code": "services",
+      "name": "服务/模块",
+      "required": true,
+      "examples": ["文档服务", "解析服务", "OCR 服务", "预览服务", "导出服务"],
+      "hints": ["服务", "模块", "微服务", "Service", "组件", "子系统"]
+    },
+    {
+      "code": "apis",
+      "name": "接口",
+      "required": false,
+      "item_schema": {"method": "GET|POST|PUT|DELETE", "path": "/api/xxx", "change_type": "new|modify|deprecate"},
+      "hints": ["接口", "API", "Controller", "路由", "RPC", "OpenAPI"]
+    },
+    {
+      "code": "databases",
+      "name": "数据库/存储",
+      "required": false,
+      "item_schema": {"target": "表名/存储", "change": "new_table|add_column|modify_column|index|migration|new_bucket"},
+      "hints": ["表", "字段", "索引", "DDL", "存储", "对象存储", "Redis", "ES", "元数据"]
+    },
+    {
+      "code": "configs",
+      "name": "配置项",
+      "required": false,
+      "examples": ["doc_encrypt.enabled", "密钥来源配置项", "灰度名单"],
+      "hints": ["配置", "开关", "环境变量", "配置项", "灰度", "enabled"]
+    },
+    {
+      "code": "permissions",
+      "name": "权限",
+      "required": false,
+      "examples": ["文档读取权限", "下载权限", "密钥管理权限"],
+      "hints": ["权限", "角色", "鉴权", "越权", "访问控制", "租户"]
+    },
+    {
+      "code": "scheduled_jobs",
+      "name": "定时任务/异步任务",
+      "required": false,
+      "examples": ["存量文件加密迁移任务", "临时明文清理任务", "对账任务"],
+      "hints": ["定时", "任务", "job", "cron", "异步", "消费", "MQ", "后台"]
+    },
+    {
+      "code": "external_deps",
+      "name": "外部依赖",
+      "required": false,
+      "examples": ["KMS/配置中心", "对象存储", "第三方解析服务"],
+      "hints": ["第三方", "外部", "依赖", "KMS", "OSS", "SDK", "开放平台"]
+    }
+  ],
+  "rules": {
+    "min_dimensions_filled": 2,
+    "note": "影响范围至少填 2 个维度；未填写的维度建议在待确认问题中说明「是否需要评估」。"
+  }
+}

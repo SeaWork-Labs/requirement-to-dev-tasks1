@@ -1,0 +1,22 @@
+{
+  "task_count": 18,
+  "total_estimate_days": 25.0,
+  "by_priority": {
+    "P0": 8,
+    "P1": 9,
+    "P2": 1
+  },
+  "by_dimension": {
+    "backend": 7,
+    "data": 2,
+    "frontend": 1,
+    "integration": 2,
+    "test": 3,
+    "release": 3
+  },
+  "risk_count": 7,
+  "question_count": 6,
+  "acceptance_count": 10,
+  "error_count": 0,
+  "warn_count": 0
+}

@@ -1,0 +1,128 @@
+{
+  "version": "1.0.0",
+  "purpose": "任务维度与配套工作检查表。用于校验任务清单是否覆盖关键环节，直击「只关注主流程、忽略配套工作」这一痛点。",
+  "dimensions": [
+    {
+      "code": "frontend",
+      "name": "前端",
+      "required": false,
+      "required_reason": "纯后端/数据类需求可声明不适用",
+      "hints": ["页面", "组件", "表单", "交互", "上传", "下载", "预览", "展示", "弹窗", "列表", "小程序", "App", "H5"],
+      "typical_tasks": ["页面/组件开发", "交互与 loading/错误态", "字段与文案对齐", "埋点", "兼容性适配"]
+    },
+    {
+      "code": "backend",
+      "name": "后端",
+      "required": false,
+      "required_reason": "纯前端类需求可声明不适用",
+      "hints": ["接口", "服务", "Controller", "Service", "Handler", "RPC", "消息队列", "缓存", "领域模型"],
+      "typical_tasks": ["接口开发", "服务层逻辑", "领域模型调整", "缓存策略", "异步任务", "参数校验", "幂等处理"]
+    },
+    {
+      "code": "data",
+      "name": "数据",
+      "required": false,
+      "required_reason": "无存储变更的需求可声明不适用",
+      "hints": ["表结构", "字段", "索引", "DDL", "迁移", "存量数据", "清洗", "对账", "数据一致性"],
+      "typical_tasks": ["表结构变更脚本", "存量数据处理/回填", "索引优化", "数据校验与对账", "回滚脚本"]
+    },
+    {
+      "code": "integration",
+      "name": "联调",
+      "required": false,
+      "required_reason": "无跨端/跨服务调用的需求可声明不适用",
+      "hints": ["联调", "字段对齐", "契约", "Mock", "前后端", "下游", "第三方"],
+      "typical_tasks": ["前后端字段对齐", "契约/文档同步", "Mock 数据准备", "端到端联调", "第三方沙箱验证"]
+    },
+    {
+      "code": "test",
+      "name": "测试",
+      "required": true,
+      "required_reason": "验收标准 3 明确要求覆盖测试环节，任何需求都必须有测试任务",
+      "hints": ["用例", "自测", "回归", "压测", "边界", "异常"],
+      "typical_tasks": ["用例编写与评审", "主流程自测", "边界与异常场景验证", "回归范围执行", "性能/压测"]
+    },
+    {
+      "code": "release",
+      "name": "发布",
+      "required": true,
+      "required_reason": "验收标准 3 明确要求覆盖发布环节，任何需求都必须有发布与回滚方案",
+      "hints": ["发布", "灰度", "上线", "回滚", "开关", "监控", "告警", "预案"],
+      "typical_tasks": ["发布计划与顺序", "灰度策略", "配置开关", "监控告警接入", "回滚预案", "发布checklist"]
+    }
+  ],
+  "trap_items": [
+    {
+      "code": "config_switch",
+      "name": "配置项与灰度开关",
+      "severity": "warn",
+      "keywords": ["配置", "开关", "灰度", "switch", "enabled", "feature flag", "白名单"],
+      "hint": "新增能力是否可通过配置关闭？灰度维度是什么（租户/用户/流量比例）？默认值取什么？"
+    },
+    {
+      "code": "legacy_data",
+      "name": "存量数据兼容与迁移",
+      "severity": "warn",
+      "keywords": ["存量", "历史", "老数据", "迁移", "兼容", "回填", "清洗", "旧版本", "平滑"],
+      "hint": "历史数据是否可被新逻辑正确读取？是否需要回填脚本？能否分批/在线迁移？"
+    },
+    {
+      "code": "permission",
+      "name": "权限控制",
+      "severity": "warn",
+      "keywords": ["权限", "鉴权", "越权", "角色", "租户隔离", "访问控制", "敏感"],
+      "hint": "新增接口/数据是否做了鉴权？是否存在越权读取他人数据的风险？是否需要新增权限点？"
+    },
+    {
+      "code": "exception_flow",
+      "name": "异常流程与降级",
+      "severity": "warn",
+      "keywords": ["异常", "失败", "超时", "重试", "降级", "兜底", "熔断", "补偿"],
+      "hint": "依赖失败时如何兜底？是否重试/补偿？失败后数据处于什么状态？"
+    },
+    {
+      "code": "monitor_alarm",
+      "name": "监控告警",
+      "severity": "warn",
+      "keywords": ["监控", "告警", "指标", "日志", "埋点", "大盘", "SLA"],
+      "hint": "关键链路是否有可观测指标？异常是否告警？日志是否足以定位问题？"
+    },
+    {
+      "code": "rollback",
+      "name": "回滚预案",
+      "severity": "warn",
+      "keywords": ["回滚", "回退", "预案", "降级开关", "版本兼容"],
+      "hint": "出问题后如何快速恢复？是切开关还是回滚代码？数据是否需要反向处理？"
+    },
+    {
+      "code": "performance",
+      "name": "性能影响",
+      "severity": "warn",
+      "keywords": ["性能", "耗时", "并发", "大文件", "批量", "QPS", "压测", "慢查询"],
+      "hint": "新增逻辑对耗时/吞吐的影响量级？是否需要压测？大对象是否需要流式处理？"
+    },
+    {
+      "code": "doc_sync",
+      "name": "文档与契约同步",
+      "severity": "warn",
+      "keywords": ["文档", "接口文档", "契约", "README", "变更说明", "ApiFox", "OpenAPI"],
+      "hint": "接口文档/字段字典/部署文档是否同步更新？谁负责？"
+    },
+    {
+      "code": "consistency",
+      "name": "数据一致性校验",
+      "severity": "warn",
+      "keywords": ["一致性", "对账", "幂等", "重复提交", "并发", "事务", "最终一致"],
+      "hint": "是否存在并发写入/重复提交导致的数据不一致？是否需要幂等键或对账任务？"
+    }
+  ],
+  "granularity": {
+    "max_estimate_days": 5.0,
+    "min_estimate_days": 0.5,
+    "split_hint": "单条任务预估超过 5 人日建议再拆——颗粒度过粗会直接影响排期评估准确性（痛点 5）。",
+    "too_small_hint": "单条任务预估低于 0.5 人日通常是可合并的琐碎项。",
+    "title_verb_hint": "任务标题应以动作开头（新增/改造/接入/编写/验证），避免「性能优化」这类无边界表述。",
+    "deliverable_required": true,
+    "deliverable_hint": "每条任务必须写明交付物（代码模块/脚本/文档/用例），否则无法判断完成标准。"
+  }
+}
